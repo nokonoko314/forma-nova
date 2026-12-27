@@ -128,55 +128,19 @@
   addEventListener('pointerover', spot, { passive: true });
   addEventListener('pointerdown', spot, { passive: true });
 
-  // 一覧の画面：アプリを選ぶとプレビューが開き、もう一度押すとページへ移る
-  const hero = $('.hero');
-  if (hero) {
-    const mark = $('.mark'), items = $$('.index > li');
-
-    // 窓が開く中心（新星の位置）と、画面を覆う大きさを測る
-    const aim = () => {
-      const h = hero.getBoundingClientRect(), m = mark.getBoundingClientRect();
-      const x = m.left + m.width / 2 - h.left, y = m.top + m.height / 2 - h.top;
-      const r = Math.hypot(Math.max(x, h.width - x) / .86, Math.max(y, h.height - y)) * 1.02;
-      const low = h.bottom - $('.index').getBoundingClientRect().top;
-      Object.entries({ x, y, r, low }).forEach(([k, v]) => hero.style.setProperty('--' + k, Math.ceil(v) + 'px'));
-    };
-    aim(); addEventListener('resize', aim); document.fonts?.ready.then(aim);
-
-    const pick = li => {
-      hero.classList.toggle('sel', !!li);
-      items.forEach(x => x.classList.toggle('on', x === li));
-      try { li ? sessionStorage.setItem('fn-pick', $('.to', li).getAttribute('href')) : sessionStorage.removeItem('fn-pick'); } catch {}
-    };
-    let wait = 0, touch = false;
-    addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, { passive: true, capture: true });
-    items.forEach(li => {
-      const row = $('.row', li);
-      // マウスは乗せるだけで選べる。通りすぎただけのときは開かない
-      row.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'mouse') return;
-        clearTimeout(wait);
-        wait = setTimeout(pick, 160, li);
-      });
-      row.addEventListener('pointerleave', () => clearTimeout(wait));
-      row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pick(li); });
-      // 指では、1回目で選び、2回目でページへ移る
-      $('.to', li).addEventListener('click', e => {
-        if (touch && !li.classList.contains('on')) { e.preventDefault(); pick(li); }
-      });
+  // アプリの見本は、カードが見えたら1度動く。マウスを乗せると、もう1度見られる
+  const see = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.closest('.card').classList.add('on'); see.unobserve(e.target); }
+  }), { threshold: .6 });
+  $$('.card .demo').forEach(demo => {
+    see.observe(demo);
+    const card = demo.closest('.card');
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse' || !card.classList.contains('on')) return;
+      if (demo.getAnimations({ subtree: true }).some(a => a.playState === 'running')) return;
+      card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
     });
-    // 何もない所を押すか Esc で、ロゴに戻る
-    hero.addEventListener('click', e => { if (!e.target.closest('a')) pick(null); });
-    addEventListener('keydown', e => { if (e.key === 'Escape') pick(null); });
-
-    // ブラウザの「戻る」で来たら、選んでいたアプリを開いたままにする
-    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
-      let href; try { href = sessionStorage.getItem('fn-pick'); } catch {}
-      const li = items.find(x => $('.to', x).getAttribute('href') === href);
-      if (li) pick(li);
-    }
-
-  }
+  });
 
   measure();
   document.fonts?.ready.then(measure);
