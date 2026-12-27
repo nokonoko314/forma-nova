@@ -45,22 +45,48 @@ img,svg{display:block}
 .hero{position:relative;min-height:100svh;background:var(--black);color:var(--light);overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:end;padding:88px var(--side) clamp(28px,5svh,56px)}
 .mark{position:absolute;left:56.5%;top:51%;height:min(68svh,42vw);translate:-50% -50%;fill:currentColor;overflow:visible}
 .star{transform-box:fill-box;transform-origin:center;transition:transform var(--t) var(--ease)}
-h1{grid-area:1/2;align-self:start;justify-self:end;writing-mode:vertical-rl;font-size:min(8.4svh,5.6vw);line-height:1.5;letter-spacing:.06em;white-space:nowrap}
-h1 .line{display:block}
-h1 .line+.line{padding-top:2.1em}
-.intro{grid-area:1/1;position:relative;width:min(100%,410px)}
+.copy{grid-area:1/2;align-self:start;justify-self:end;writing-mode:vertical-rl;font-size:min(8.4svh,5.6vw);line-height:1.5;letter-spacing:.06em;white-space:nowrap}
+.copy .line{display:block}
+.copy .line+.line{padding-top:2.1em}
+.intro{grid-area:1/1;width:min(100%,410px);outline:0}
 .intro p{font-size:15px;margin-bottom:26px}
-.index li{position:relative;display:flex;align-items:center;gap:20px}
-.index li::before,.index li:last-child::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;opacity:.45}
-.index li:last-child::after{inset:auto 0 0}
+/* .peek は最初の画面いっぱいに広がるので、.intro と li には position を付けない。文字はその上に重ねる */
+.intro p,.row{position:relative;z-index:3;transition:color .45s .1s linear}
+.row{display:flex;align-items:center;gap:20px;touch-action:manipulation}
+.row::before,li:last-child>.row::after,.row i{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor}
+.row::before,li:last-child>.row::after{opacity:.45}
+li:last-child>.row::after{inset:auto 0 0}
 .to{flex:1;min-width:0;padding:13px 0 14px;line-height:1.5}
 .to b{display:block;font-size:27px;line-height:1.25;transition:transform .8s var(--ease)}
 .to span{font-size:13.5px}
 .act{flex:none;font-size:14px;padding:12px 0}
-/* 触れた行だけ、線を左から引き直す */
-.index li i{position:absolute;inset:0 0 auto;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 0;transition:transform .9s var(--ease)}
-@media(hover:hover){.index li:hover i{transform:none}.to:hover b{transform:translateX(10px)}}
-.to:active b{transform:translateX(10px)}
+/* 選んだ行だけ、線を左から引き直す */
+.row i{transform:scaleX(0);transform-origin:0 0;transition:transform .9s var(--ease)}
+.on>.row i{transform:none}
+.on>.row b{transform:translateX(10px)}
+
+/* アプリを選ぶと、新星の位置からOの形の窓が開き、プレビューが出る。--x --y --r は main.js が測る */
+.peek{position:absolute;z-index:0;inset:0;display:flex;color:var(--black);background:var(--bg);pointer-events:none;clip-path:ellipse(0 0 at var(--x,56%) var(--y,51%));transition:clip-path 0s 1s}
+.silver{--bg:var(--silver);--fg:var(--black)}
+.on>.peek{z-index:1;clip-path:ellipse(calc(var(--r,150vmax)*.86) var(--r,150vmax) at var(--x,56%) var(--y,51%));transition:clip-path 1s cubic-bezier(.5,0,.2,1)}
+.hero:not(.sel) .peek{transition:clip-path .65s cubic-bezier(.5,0,.2,1)}
+.sel .intro p,.sel .row{color:var(--black)}
+.peek a{visibility:hidden;transition:visibility 0s 1s;margin:auto var(--side) clamp(28px,5svh,56px) auto;width:calc(100% - 2*var(--side) - 410px - clamp(40px,6vw,110px));height:calc(100% - 96px - clamp(28px,5svh,56px));display:grid;grid-template:minmax(0,1fr) auto/1fr auto;gap:28px 24px;align-items:center}
+.on>.peek a{visibility:visible;transition:none}
+.on>.peek :is(img,.tag,.btn){pointer-events:auto}
+.shots{grid-column:1/3;height:100%;min-height:0;display:flex;justify-content:center;align-items:center;gap:clamp(24px,3.4vw,56px)}
+.shots img{max-height:100%;width:auto;height:auto;min-width:0;max-width:100%;border-radius:clamp(18px,3.4svh,34px);outline:1px solid var(--black);outline-offset:7px;object-fit:contain}
+.paper .shots img{height:calc(100% - 60px)}
+.paper .shots img+img{margin-top:60px}
+.paper .shots img:first-child{margin-bottom:60px}
+.wide .shots img{border-radius:8px;outline:0}
+.tag{text-wrap:balance;font:clamp(20px,1.9vw,29px)/1.5 var(--serif);word-break:auto-phrase}
+.btn{padding:13px 26px;background:var(--black);color:var(--light);line-height:1.5;border:1px solid var(--black);transition:color .4s,background .4s}
+.peek a:active .btn{background:none;color:var(--black)}
+.js .shots img,.js .tag,.js .btn{translate:0 44px;transition:translate 0s 1s,color .4s,background .4s}
+.js .on .shots img,.js .on .tag,.js .on .btn{translate:none;transition:translate 1.2s .12s var(--ease),color .4s,background .4s}
+.js .on .shots img+img{transition-delay:.24s}
+@media(hover:hover){.peek a:hover .btn{background:none;color:var(--black)}}
 
 /* アプリ */
 .app{position:relative}
@@ -72,7 +98,7 @@ h1 .line+.line{padding-top:2.1em}
 .facts{position:relative;display:grid;grid-template-columns:64px 1fr minmax(0,460px);gap:0 32px;align-items:start;padding-top:32px}
 .facts::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;transform-origin:0 0}
 .icon{width:64px;height:64px;border-radius:14px}
-.facts h3{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
+.facts h2{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .go a{position:relative;overflow:hidden;isolation:isolate;padding:13px 26px;border:1px solid currentColor;line-height:1.5;transition:color .5s var(--ease)}
 .go a:first-child{background:var(--fg);color:var(--bg)}
@@ -86,11 +112,11 @@ h1 .line+.line{padding-top:2.1em}
 .steps{display:grid;gap:96px;padding:72px var(--side) 128px}
 .steps li{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .steps img{justify-self:center;width:min(100%,330px);height:auto;border-radius:36px;outline:1px solid var(--fg);outline-offset:9px}
-.say h3{font-size:clamp(28px,min(4.7vw,8.6svh),84px);line-height:1.42}
+.say h2{font-size:clamp(28px,min(4.7vw,8.6svh),84px);line-height:1.42}
 .say p{max-width:26em;margin-top:28px}
 .wide .steps li{grid-template-columns:1fr}
 .wide img{order:-1;width:100%;max-width:1100px;border-radius:8px;outline:0}
-.wide .say h3{font-size:clamp(25px,2.7vw,40px)}
+.wide .say h2{font-size:clamp(25px,2.7vw,40px)}
 .wide .say p{margin-top:6px}
 .span{width:min(100%,420px);margin-top:36px;overflow:visible;fill:currentColor}
 .span .axis{stroke:currentColor;stroke-width:1}
@@ -99,19 +125,32 @@ h1 .line+.line{padding-top:2.1em}
 .span .end{text-anchor:end}
 
 .origin{display:grid;grid-template-columns:1fr minmax(0,560px);gap:32px;padding:clamp(72px,12vw,176px) var(--side)}
-.origin h3{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
+.origin h2{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
 .origin p+p{margin-top:18px}
 .text{padding:10px 0}
 
 /* 結び */
 footer{position:relative;background:var(--silver);color:var(--black);min-height:min(100svh,860px);display:flex;flex-direction:column;justify-content:space-between;gap:80px;padding:112px var(--side) clamp(32px,6svh,64px)}
-footer .index{width:min(100%,620px);margin-left:auto}
-footer .to{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0}
-footer .to b{font-size:clamp(30px,3vw,44px)}
-footer .to span{font-size:15px}
+.next{width:min(100%,620px);margin-left:auto}
+.next p{margin-bottom:10px}
+.next>a:not(.text){display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 24px;padding:14px 0 22px;border-block:1px solid var(--black);margin-bottom:22px}
+.next b{font-size:clamp(56px,7.4vw,112px);line-height:1.1;transition:transform .9s var(--ease)}
+@media(hover:hover){.next>a:hover b{transform:translateX(14px)}}
+.next>a:active b{transform:translateX(14px)}
+.text{display:inline-block}
 .sign{width:100%;fill:currentColor;overflow:visible}
 
 /* ---------- ここから動き（html.motion のときだけ） ---------- */
+
+/* ページの移動。押した場所からOの形で次のページが開き、一覧へ戻るときは閉じる。
+   対応していないブラウザ（html.enter）では、開いたページの側だけで同じ動きをする */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:iris .95s cubic-bezier(.5,0,.2,1) both}
+.back::view-transition-new(root){animation:none}
+.back::view-transition-old(root){z-index:1;animation:iris .7s cubic-bezier(.5,0,.2,1) reverse both}
+@keyframes iris{from{clip-path:ellipse(0 0 at var(--tx,50%) var(--ty,50%))}to{clip-path:ellipse(136vmax 158vmax at var(--tx,50%) var(--ty,50%))}}
+.enter .cover{animation:iris 1.1s cubic-bezier(.5,0,.2,1) both}
 
 /* 最初の線画。2回目以降は star だけ */
 .ring,.star{stroke:currentColor;stroke-width:0}
@@ -125,37 +164,22 @@ footer .to span{font-size:15px}
 .motion .mark.lit .star{transform:scale(1.35)}
 
 /* main.js が文字を分けるまでの一瞬だけ隠す。届かなくても1秒で出る */
-.js h1:not(.cut){animation:show 1ms 1s both}
+.js .copy:not(.cut){animation:show 1ms 1s both}
 @keyframes show{from{opacity:0}}
 
 /* 文字は1つずつ、行の陰から出る */
 .c{display:inline-block;clip-path:inset(-10% -20%);overflow:hidden}
 .c>span{display:inline-block;transition:transform var(--t) var(--ease);transition-delay:calc(var(--i)*38ms)}
 .motion [data-c]:not(.in) .c>span{transform:translateY(112%)}
-.motion h1 .c>span{transition:none;animation:rise-v 1s var(--ease) both;animation-delay:calc(var(--i)*38ms)}
+.copy.cut .c>span{transition:none;animation:rise-v 1s var(--ease) both;animation-delay:calc(var(--i)*38ms)}
 @keyframes rise-v{from{transform:translateX(106%)}}
 
-/* Oの形の窓が開いて、次のアプリの面に替わる */
+/* アプリのページの出だし。名前が下からそろい、線が引かれる */
+.motion .name span span{animation:settle 1.3s var(--ease) both;animation-delay:calc(.1s + var(--i)*28ms)}
+@keyframes settle{from{transform:translateY(calc(16% + var(--i)*8%))}}
+.motion .facts::before{animation:rule 1.4s .25s var(--ease) both}
+@keyframes rule{from{transform:scaleX(0)}}
 .motion .top{position:fixed}
-.motion .hero{position:sticky;top:0;height:100svh}
-.motion .app{z-index:1}
-/* 開く前の窓は透明なまま最初の画面に重なっている。下のリンクが押せるように、窓の外は触れないようにする */
-.motion .app,.motion .gate{pointer-events:none}
-.motion .cover,.motion .app>:not(.gate){pointer-events:auto}
-.motion .gate{height:180svh;background:var(--from)}
-.motion .app.paper{--from:var(--black)}
-.motion .app.ink{--from:var(--paper)}
-.motion .gate .cover{position:sticky;top:0;height:100svh;min-height:0;clip-path:ellipse(0 0)}
-.motion .hero~.app:not(.app~.app){margin-top:-100svh;background:none}
-.motion .hero~.app:not(.app~.app) .gate{background:none}
-.motion .app .stage,.motion .origin{background:var(--bg)}
-.motion #apps{position:absolute;top:80svh}
-.motion .app{scroll-margin-top:-80svh}
-.motion .app~.app .gate{height:130svh}
-.motion .app~.app{scroll-margin-top:-30svh}
-.name span span{display:inline-block}
-.motion .name span span{transform:translateY(calc((1 - var(--p,1))*(18% + var(--i)*9%)))}
-.motion .facts::before{transform:scaleX(var(--p,1))}
 
 /* 固定表示。li の文と画面を同じ場所に重ね、順に替える */
 .motion .stage{height:calc(var(--n)*85svh + 100svh)}
@@ -195,6 +219,9 @@ footer .to span{font-size:15px}
 
 @media(max-width:1100px){
   .intro{width:min(100%,340px)}
+  .peek a{width:calc(100% - 2*var(--side) - 340px - 48px)}
+  .tag{display:none}
+  .btn{grid-column:1/3;justify-self:center}
   .mark{left:58.5%;height:min(62svh,37vw)}
 }
 @media(max-width:800px){
@@ -205,14 +232,27 @@ footer .to span{font-size:15px}
   .hero{padding:80px var(--side) 24px}
   .sp{display:inline}
   .mark{left:calc(var(--side) - 2px);top:calc(27svh + 28px);translate:0 -50%;height:min(38svh,61vw)}
-  h1{font-size:min(6svh,10.6vw);line-height:1.36;align-self:center;margin-bottom:20px}
+  .copy{font-size:min(6svh,10.6vw);line-height:1.36;align-self:center;margin-bottom:20px}
   .intro{grid-area:2/1/3/3;width:100%}
+  /* 選んだら説明文は引っ込め、その分もプレビューに使う */
+  .intro p{transition:opacity .35s}
+  .sel .intro p{opacity:0;pointer-events:none}
+  /* プレビューは、一覧の上の空いた所に収める。--low は一覧の高さ */
+  .peek a{margin:68px var(--side) auto;width:calc(100% - 2*var(--side));height:calc(100% - 68px - var(--low,300px) - 22px);gap:16px;grid-template:minmax(0,1fr) auto/1fr}
+  .shots,.btn{grid-column:1}
+  .paper .shots img:first-child{margin:0;height:calc(100% - 20px)}
+  .paper .shots img+img{display:none}
+  .tag{display:none}
+  .wide .tag{display:block;grid-column:1;text-align:center;font-size:21px}
+  .peek.wide a{grid-template:minmax(0,1fr) auto auto/1fr}
+  .wide .shots img{width:calc(100% + 2*var(--side));max-width:none;margin-inline:calc(-1*var(--side));border-radius:0}
   .intro p{margin-bottom:18px;line-height:1.8}
   .to{padding:10px 0 11px}
+  .next b{font-size:64px}
   .cover{padding:80px var(--side) 28px}
   .facts{grid-template-columns:48px 1fr;gap:16px;padding-top:22px}
   .icon{width:48px;height:48px;border-radius:11px}
-  .facts h3{font-size:23px;line-height:1.45}
+  .facts h2{font-size:23px;line-height:1.45}
   .about{grid-column:1/3}
   .about p{font-size:15px;line-height:1.85}
   .go{margin-top:18px;gap:10px}
@@ -220,7 +260,7 @@ footer .to span{font-size:15px}
   .steps li{grid-template-columns:1fr}
   .steps img{order:-1;width:min(76%,300px)}
   .wide img{width:100%}
-  .say h3{font-size:27px;line-height:1.45}
+  .say h2{font-size:27px;line-height:1.45}
   .say p{margin-top:10px;font-size:15px;line-height:1.8}
   .motion .steps{grid-template:auto 210px/1fr;align-content:center;row-gap:34px;padding-bottom:20px}
   .motion .say{grid-area:2/1;align-self:start}
@@ -244,3 +284,8 @@ footer .to span{font-size:15px}
   .mark{height:52vw}
   .intro p{font-size:13.5px}
 }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+@media(max-width:800px) and (max-height:740px){.wide .tag{display:none}}

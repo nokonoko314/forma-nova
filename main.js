@@ -7,20 +7,6 @@
   const clamp = v => Math.min(1, Math.max(0, v));
   const inOut = v => v < .5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2;
 
-  // 最初の画面の一覧に、まだ書いていないアプリを足す
-  const list = $('.hero .index');
-  $$('.app').forEach(app => {
-    if ($(`a[href="#${app.id}"]`, list)) return;
-    const link = $('.go a', app), li = document.createElement('li');
-    li.innerHTML = '<a class="to"><b></b><span></span></a>';
-    $('.to', li).href = '#' + app.id;
-    $('b', li).textContent = $('.name', app).textContent;
-    $('span', li).textContent = app.dataset.index || '';
-    if (link) { const a = link.cloneNode(true); a.className = 'act'; li.append(a); }
-    list.append(li);
-  });
-  $$('.index li').forEach(li => li.append(document.createElement('i')));
-
   // 見出しを1文字ずつに分ける。読み上げには元の文をそのまま渡す
   const split = (el, wrap) => {
     let i = 0;
@@ -45,15 +31,13 @@
     el.setAttribute('aria-label', text);
     el.append(box);
   };
-  split($('h1'), true);
-  $('h1').classList.add('cut');
+  $$('.copy').forEach(el => { split(el, true); el.classList.add('cut'); });
   $$('.name').forEach(el => split(el, false));
-  $$('.origin h3').forEach(el => { split(el, true); el.dataset.c = ''; });
+  $$('.origin h2').forEach(el => { split(el, true); el.dataset.c = ''; });
   $$('.span').forEach(svg => $$('g', svg).forEach((g, i) => g.style.setProperty('--i', i)));
   $$('.sign path').forEach((p, i) => p.style.setProperty('--i', i));
 
-  const hero = $('.hero'), mark = $('.mark'), top = $('.top'), intro = $('.intro'), h1 = $('h1'), foot = $('footer');
-  const gates = $$('.gate').map((el, i) => ({ el, cover: $('.cover', el), name: $('.name', el), first: i === 0 }));
+  const top = $('.top'), foot = $('footer'), cover = $('.cover'), name = $('.name');
   const stages = $$('.stage').map(el => {
     const items = $$('.steps > li', el), bar = document.createElement('div');
     bar.className = 'bar';
@@ -64,54 +48,32 @@
   stages.forEach(s => $('.steps', s.el).append(s.bar));
 
   // アプリ名を、画面の幅いっぱいの大きさにする
-  const fit = () => gates.forEach(({ name, cover }) => {
-    const box = name.firstElementChild;
+  const fit = () => {
+    if (!name) return;
     name.style.fontSize = '100px';
-    const w = box.getBoundingClientRect().width;
+    const w = name.firstElementChild.getBoundingClientRect().width;
     const room = cover.clientWidth - 2 * parseFloat(getComputedStyle(cover).paddingLeft);
     name.style.fontSize = Math.min(room / w * 100, innerHeight * .56, 520) + 'px';
-  });
+  };
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let on = false, end = 0, vh = 0, vw = 0, cur = 0, last = 0, raf = 0, prevY = scrollY, eye = [0, 0];
+  let on = false, end = 0, vh = 0, cur = 0, last = 0, raf = 0, prevY = scrollY;
 
   const pageTop = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
   const measure = () => {
     fit();
     const want = !calm.matches && innerHeight >= 600;
-    if (want !== on) { on = want; root.classList.toggle('motion', on); fit(); }
-    vh = hero.clientHeight; vw = root.clientWidth;
+    if (want !== on) { on = want; root.classList.toggle('motion', on); }
+    vh = innerHeight;
     end = root.scrollHeight - vh;
-    gates.forEach(g => { g.top = pageTop(g.el); g.h = g.el.offsetHeight; g.last = null; });
     stages.forEach(s => { s.top = pageTop(s.el); s.h = s.el.offsetHeight; });
-    const m = mark.getBoundingClientRect(), h = hero.getBoundingClientRect();
-    eye = [m.left + m.width / 2, m.top + m.height / 2 - h.top];
-    if (!on) {
-      gates.forEach(g => { g.cover.style.clipPath = ''; g.cover.style.removeProperty('--p'); });
-      [mark, intro, h1].forEach(el => { el.style.transform = el.style.opacity = ''; });
-    }
     cur = scrollY; draw();
   };
 
   const draw = () => {
     if (!on) return;
-    gates.forEach(g => {
-      const from = g.first ? 0 : g.top - vh * .62, to = g.first ? vh * .78 : g.top + vh * .26;
-      const p = clamp((cur - from) / (to - from));
-      if (p === g.last) return;
-      g.last = p;
-      const [x, y] = g.first ? eye : [vw / 2, vh * .42];
-      const dx = Math.max(x, vw - x), dy = Math.max(y, vh - y);
-      const ry = Math.hypot(dx / .86, dy) * inOut(p) * 1.02;
-      g.cover.style.clipPath = p >= 1 ? 'none' : `ellipse(${ry * .86}px ${ry}px at ${x}px ${y}px)`;
-      g.cover.style.setProperty('--p', clamp((p - .25) / .75) ** .6);
-      if (g.first) {
-        mark.style.transform = p ? `scale(${1 + inOut(p) * 1.4})` : '';
-        intro.style.opacity = h1.style.opacity = p ? 1 - clamp(p * 2.6 - .2) : '';
-      }
-    });
     // 結びは本文の裏で待っているので、見え始めてから文字を出す
-    foot.classList.toggle('in', end - cur < vh * .62);
+    foot?.classList.toggle('in', end - cur < vh * .62);
     stages.forEach(s => {
       const run = s.h - vh, q = clamp((cur - s.top) / run), n = s.items.length;
       s.bar.style.setProperty('--q', q);
@@ -139,7 +101,7 @@
   };
   addEventListener('scroll', () => {
     const y = scrollY;
-    if (Math.abs(y - prevY) > 6) { top.classList.toggle('away', on && y > prevY && y > vh * .3); prevY = y; }
+    if (Math.abs(y - prevY) > 6) { top.classList.toggle('away', on && !!cover && y > prevY && y > vh * .3); prevY = y; }
     if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   }, { passive: true });
 
@@ -149,13 +111,10 @@
   }), { threshold: .35 });
   $$('[data-c]').forEach(el => io.observe(el));
 
-  // Tabキーで移った先が、窓の裏に隠れたままにならないようにする
+  // 結びは本文の裏にあるので、Tabキーで移ったら一番下まで送る
   document.addEventListener('focusin', e => {
     if (!on || !e.target.matches(':focus-visible')) return;
-    const g = gates.find(g => g.cover.contains(e.target));
-    if (g && g.last < 1) scrollTo({ top: g.top + g.h - vh, behavior: 'instant' });
-    if (foot.contains(e.target)) scrollTo({ top: end, behavior: 'instant' });
-    if (hero.contains(e.target) && scrollY > vh * .1) scrollTo({ top: 0, behavior: 'instant' });
+    if (foot?.contains(e.target)) scrollTo({ top: end, behavior: 'instant' });
   });
 
   // ボタンは、触れた場所から色が広がる
@@ -169,10 +128,60 @@
   addEventListener('pointerover', spot, { passive: true });
   addEventListener('pointerdown', spot, { passive: true });
 
-  // ロゴに触れると、新星が少し強く灯って戻る
-  const glow = () => { mark.classList.add('lit'); setTimeout(() => mark.classList.remove('lit'), 520); };
-  mark.addEventListener('pointerenter', glow);
-  mark.addEventListener('pointerdown', glow);
+  // 一覧の画面：アプリを選ぶとプレビューが開き、もう一度押すとページへ移る
+  const hero = $('.hero');
+  if (hero) {
+    const mark = $('.mark'), items = $$('.index > li');
+    items.forEach(li => $('.row', li).append(document.createElement('i')));
+
+    // 窓が開く中心（新星の位置）と、画面を覆う大きさを測る
+    const aim = () => {
+      const h = hero.getBoundingClientRect(), m = mark.getBoundingClientRect();
+      const x = m.left + m.width / 2 - h.left, y = m.top + m.height / 2 - h.top;
+      const r = Math.hypot(Math.max(x, h.width - x) / .86, Math.max(y, h.height - y)) * 1.02;
+      const low = h.bottom - $('.index').getBoundingClientRect().top;
+      Object.entries({ x, y, r, low }).forEach(([k, v]) => hero.style.setProperty('--' + k, Math.ceil(v) + 'px'));
+    };
+    aim(); addEventListener('resize', aim); document.fonts?.ready.then(aim);
+
+    const pick = li => {
+      hero.classList.toggle('sel', !!li);
+      items.forEach(x => x.classList.toggle('on', x === li));
+      try { li ? sessionStorage.setItem('fn-pick', $('.to', li).getAttribute('href')) : sessionStorage.removeItem('fn-pick'); } catch {}
+    };
+    let wait = 0, touch = false;
+    addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, { passive: true, capture: true });
+    items.forEach(li => {
+      const row = $('.row', li);
+      // マウスは乗せるだけで選べる。通りすぎただけのときは開かない
+      row.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(wait);
+        wait = setTimeout(pick, 110, li);
+      });
+      row.addEventListener('pointerleave', () => clearTimeout(wait));
+      row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pick(li); });
+      // 指では、1回目で選び、2回目でページへ移る
+      $('.to', li).addEventListener('click', e => {
+        if (touch && !li.classList.contains('on')) { e.preventDefault(); pick(li); }
+      });
+    });
+    // 何もない所を押すか Esc で、ロゴに戻る
+    hero.addEventListener('click', e => { if (!e.target.closest('a')) pick(null); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') pick(null); });
+
+    // ブラウザの「戻る」で来たら、選んでいたアプリを開いたままにする
+    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+      let href; try { href = sessionStorage.getItem('fn-pick'); } catch {}
+      const li = items.find(x => $('.to', x).getAttribute('href') === href);
+      if (li) pick(li);
+    }
+
+    // ロゴに触れると、新星が少し強く灯って戻る
+    const glow = () => { mark.classList.add('lit'); setTimeout(() => mark.classList.remove('lit'), 520); };
+    mark.addEventListener('pointerenter', glow);
+    mark.addEventListener('pointerdown', glow);
+  }
 
   measure();
   document.fonts?.ready.then(measure);
