@@ -33,7 +33,7 @@
   };
   $$('.copy').forEach(el => { split(el, true); el.classList.add('cut'); });
   $$('.name').forEach(el => split(el, false));
-  $$('.origin h2').forEach(el => { split(el, true); el.dataset.c = ''; });
+  $$('.origin h2, .info h2').forEach(el => { split(el, true); el.dataset.c = ''; });
   $$('.span').forEach(svg => $$('g', svg).forEach((g, i) => g.style.setProperty('--i', i)));
   $$('.sign path').forEach((p, i) => p.style.setProperty('--i', i));
 
@@ -101,7 +101,7 @@
   };
   addEventListener('scroll', () => {
     const y = scrollY;
-    if (Math.abs(y - prevY) > 6) { top.classList.toggle('away', on && !!cover && y > prevY && y > vh * .3); prevY = y; }
+    if (Math.abs(y - prevY) > 6) { top.classList.toggle('away', on && y > prevY && y > vh * .3); prevY = y; }
     if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   }, { passive: true });
 
@@ -132,7 +132,6 @@
   const hero = $('.hero');
   if (hero) {
     const mark = $('.mark'), items = $$('.index > li');
-    items.forEach(li => $('.row', li).append(document.createElement('i')));
 
     // 窓が開く中心（新星の位置）と、画面を覆う大きさを測る
     const aim = () => {
@@ -157,7 +156,7 @@
       row.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
         clearTimeout(wait);
-        wait = setTimeout(pick, 110, li);
+        wait = setTimeout(pick, 160, li);
       });
       row.addEventListener('pointerleave', () => clearTimeout(wait));
       row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pick(li); });
@@ -177,10 +176,6 @@
       if (li) pick(li);
     }
 
-    // ロゴに触れると、新星が少し強く灯って戻る
-    const glow = () => { mark.classList.add('lit'); setTimeout(() => mark.classList.remove('lit'), 520); };
-    mark.addEventListener('pointerenter', glow);
-    mark.addEventListener('pointerdown', glow);
   }
 
   measure();
