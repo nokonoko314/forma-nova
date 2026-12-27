@@ -1,0 +1,246 @@
+/* Forma Nova。色は黒・白・銀だけ。動きはすべて --ease と --t でそろえる。
+   html.motion は main.js が付ける。付かないとき（動きを減らす設定、JavaScriptなし、背の低い画面）は、普通に縦に並ぶ。 */
+@font-face{font-family:"FN Garamond";src:url(fonts/eb-garamond.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"FN Mincho";src:url(fonts/shippori-mincho.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"FN Gothic";src:url(fonts/zen-kaku-gothic.woff2) format("woff2");font-display:swap}
+:root{
+  --black:#0b0b0c;--light:#ece9e2;--paper:#efece5;--silver:#c6c5c0;
+  --side:clamp(22px,4.4vw,72px);
+  --serif:"FN Garamond","FN Mincho","Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --sans:"FN Gothic","Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;
+  --ease:cubic-bezier(.22,.8,.16,1);--t:1.1s;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--black)}
+body{margin:0;color:var(--black);font:16px/1.95 var(--sans);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol{margin:0;padding:0;font-weight:400}
+ul,ol{list-style:none}
+.sp,.bar{display:none}
+p{text-wrap:pretty;word-break:auto-phrase}
+h1,h2,h3,b{font-family:var(--serif);font-weight:400}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+img,svg{display:block}
+.skip{position:fixed;z-index:9;left:var(--side);top:12px;padding:8px 16px;background:var(--light);color:var(--black);transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+/* 上部 */
+.top{position:absolute;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:20px var(--side);color:var(--light);mix-blend-mode:difference;transition:transform .8s var(--ease)}
+.top.away:not(:focus-within){transform:translateY(-110%)}
+.home{padding:10px 0}
+.home svg{width:176px;fill:currentColor;overflow:visible}
+.top nav{display:flex;gap:32px;font-size:15px}
+.top nav a{padding:8px 0}
+
+/* 下線は、触れると右へ抜けて左から引き直される */
+.top nav a,.act,.text{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size .7s var(--ease)}
+.act,.text{background-size:100% 1px}
+@media(hover:hover){
+  .top nav a:hover{background-size:100% 1px}
+  .act:hover,.text:hover{animation:redraw 1s var(--ease)}
+}
+@keyframes redraw{0%{background-position:100% calc(100% - 6px);background-size:100% 1px}45%{background-position:100% calc(100% - 6px);background-size:0 1px}46%{background-position:0 calc(100% - 6px);background-size:0 1px}100%{background-position:0 calc(100% - 6px);background-size:100% 1px}}
+
+/* 最初の画面 */
+.hero{position:relative;min-height:100svh;background:var(--black);color:var(--light);overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:end;padding:88px var(--side) clamp(28px,5svh,56px)}
+.mark{position:absolute;left:56.5%;top:51%;height:min(68svh,42vw);translate:-50% -50%;fill:currentColor;overflow:visible}
+.star{transform-box:fill-box;transform-origin:center;transition:transform var(--t) var(--ease)}
+h1{grid-area:1/2;align-self:start;justify-self:end;writing-mode:vertical-rl;font-size:min(8.4svh,5.6vw);line-height:1.5;letter-spacing:.06em;white-space:nowrap}
+h1 .line{display:block}
+h1 .line+.line{padding-top:2.1em}
+.intro{grid-area:1/1;position:relative;width:min(100%,410px)}
+.intro p{font-size:15px;margin-bottom:26px}
+.index li{position:relative;display:flex;align-items:center;gap:20px}
+.index li::before,.index li:last-child::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;opacity:.45}
+.index li:last-child::after{inset:auto 0 0}
+.to{flex:1;min-width:0;padding:13px 0 14px;line-height:1.5}
+.to b{display:block;font-size:27px;line-height:1.25;transition:transform .8s var(--ease)}
+.to span{font-size:13.5px}
+.act{flex:none;font-size:14px;padding:12px 0}
+/* 触れた行だけ、線を左から引き直す */
+.index li i{position:absolute;inset:0 0 auto;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 0;transition:transform .9s var(--ease)}
+@media(hover:hover){.index li:hover i{transform:none}.to:hover b{transform:translateX(10px)}}
+.to:active b{transform:translateX(10px)}
+
+/* アプリ */
+.app{position:relative}
+.paper{--bg:var(--paper);--fg:var(--black)}
+.ink{--bg:var(--black);--fg:var(--light)}
+.app,.cover{background:var(--bg);color:var(--fg)}
+.cover{position:relative;min-height:min(100svh,900px);display:flex;flex-direction:column;justify-content:flex-end;padding:96px var(--side) clamp(28px,6svh,64px);overflow:hidden}
+.name{flex:1;display:flex;align-items:center;font-size:clamp(76px,22vw,420px);line-height:.95;letter-spacing:-.015em;white-space:nowrap}
+.facts{position:relative;display:grid;grid-template-columns:64px 1fr minmax(0,460px);gap:0 32px;align-items:start;padding-top:32px}
+.facts::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;transform-origin:0 0}
+.icon{width:64px;height:64px;border-radius:14px}
+.facts h3{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.go a{position:relative;overflow:hidden;isolation:isolate;padding:13px 26px;border:1px solid currentColor;line-height:1.5;transition:color .5s var(--ease)}
+.go a:first-child{background:var(--fg);color:var(--bg)}
+/* 触れた場所から、Oの形で色が広がる */
+.go a::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,50%);width:86px;height:100px;margin:-50px 0 0 -43px;border-radius:50%;background:var(--fg);transform:scale(0);transition:transform .9s var(--ease)}
+.go a:first-child::before{background:var(--bg)}
+@media(hover:hover){.go a:hover{color:var(--bg)}.go a:first-child:hover{color:var(--fg)}.go a:hover::before{transform:scale(6)}}
+.go a:active{color:var(--bg)}.go a:first-child:active{color:var(--fg)}.go a:active::before{transform:scale(6)}
+
+/* 見せ場。動かないときは、文と画面を縦に並べる */
+.steps{display:grid;gap:96px;padding:72px var(--side) 128px}
+.steps li{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.steps img{justify-self:center;width:min(100%,330px);height:auto;border-radius:36px;outline:1px solid var(--fg);outline-offset:9px}
+.say h3{font-size:clamp(28px,min(4.7vw,8.6svh),84px);line-height:1.42}
+.say p{max-width:26em;margin-top:28px}
+.wide .steps li{grid-template-columns:1fr}
+.wide img{order:-1;width:100%;max-width:1100px;border-radius:8px;outline:0}
+.wide .say h3{font-size:clamp(25px,2.7vw,40px)}
+.wide .say p{margin-top:6px}
+.span{width:min(100%,420px);margin-top:36px;overflow:visible;fill:currentColor}
+.span .axis{stroke:currentColor;stroke-width:1}
+.span ellipse{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
+.span text{font:22px var(--serif);text-anchor:middle}
+.span .end{text-anchor:end}
+
+.origin{display:grid;grid-template-columns:1fr minmax(0,560px);gap:32px;padding:clamp(72px,12vw,176px) var(--side)}
+.origin h3{font-size:clamp(25px,2.7vw,40px);line-height:1.5}
+.origin p+p{margin-top:18px}
+.text{padding:10px 0}
+
+/* 結び */
+footer{position:relative;background:var(--silver);color:var(--black);min-height:min(100svh,860px);display:flex;flex-direction:column;justify-content:space-between;gap:80px;padding:112px var(--side) clamp(32px,6svh,64px)}
+footer .index{width:min(100%,620px);margin-left:auto}
+footer .to{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0}
+footer .to b{font-size:clamp(30px,3vw,44px)}
+footer .to span{font-size:15px}
+.sign{width:100%;fill:currentColor;overflow:visible}
+
+/* ---------- ここから動き（html.motion のときだけ） ---------- */
+
+/* 最初の線画。2回目以降は star だけ */
+.ring,.star{stroke:currentColor;stroke-width:0}
+.first .ring{stroke-width:.35;stroke-dasharray:1;animation:draw 1.15s cubic-bezier(.6,0,.2,1) both,fill .7s .85s ease both}
+.first .ring+.ring{animation-delay:.12s,.95s}
+.first .star{animation:light .9s 1.15s var(--ease) both}
+.again .star{animation:light .8s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fill{from{fill-opacity:0}to{fill-opacity:1;stroke-width:0}}
+@keyframes light{from{transform:scale(0)}}
+.motion .mark.lit .star{transform:scale(1.35)}
+
+/* main.js が文字を分けるまでの一瞬だけ隠す。届かなくても1秒で出る */
+.js h1:not(.cut){animation:show 1ms 1s both}
+@keyframes show{from{opacity:0}}
+
+/* 文字は1つずつ、行の陰から出る */
+.c{display:inline-block;clip-path:inset(-10% -20%);overflow:hidden}
+.c>span{display:inline-block;transition:transform var(--t) var(--ease);transition-delay:calc(var(--i)*38ms)}
+.motion [data-c]:not(.in) .c>span{transform:translateY(112%)}
+.motion h1 .c>span{transition:none;animation:rise-v 1s var(--ease) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes rise-v{from{transform:translateX(106%)}}
+
+/* Oの形の窓が開いて、次のアプリの面に替わる */
+.motion .top{position:fixed}
+.motion .hero{position:sticky;top:0;height:100svh}
+.motion .app{z-index:1}
+/* 開く前の窓は透明なまま最初の画面に重なっている。下のリンクが押せるように、窓の外は触れないようにする */
+.motion .app,.motion .gate{pointer-events:none}
+.motion .cover,.motion .app>:not(.gate){pointer-events:auto}
+.motion .gate{height:180svh;background:var(--from)}
+.motion .app.paper{--from:var(--black)}
+.motion .app.ink{--from:var(--paper)}
+.motion .gate .cover{position:sticky;top:0;height:100svh;min-height:0;clip-path:ellipse(0 0)}
+.motion .hero~.app:not(.app~.app){margin-top:-100svh;background:none}
+.motion .hero~.app:not(.app~.app) .gate{background:none}
+.motion .app .stage,.motion .origin{background:var(--bg)}
+.motion #apps{position:absolute;top:80svh}
+.motion .app{scroll-margin-top:-80svh}
+.motion .app~.app .gate{height:130svh}
+.motion .app~.app{scroll-margin-top:-30svh}
+.name span span{display:inline-block}
+.motion .name span span{transform:translateY(calc((1 - var(--p,1))*(18% + var(--i)*9%)))}
+.motion .facts::before{transform:scaleX(var(--p,1))}
+
+/* 固定表示。li の文と画面を同じ場所に重ね、順に替える */
+.motion .stage{height:calc(var(--n)*85svh + 100svh)}
+.motion .steps{position:sticky;top:0;height:100svh;padding:0 var(--side);gap:0;grid-template:1fr/1.25fr minmax(0,1fr);align-items:center}
+.motion .steps li{display:contents}
+.motion .say{grid-area:1/1;transition:opacity .22s linear}
+.motion li:not(.on)>.say{opacity:0}
+.motion .on>.say{transition:opacity .6s .3s linear}
+.motion .on>.say>*{transition:transform var(--t) .24s var(--ease)}
+.motion .on>.say>*+*{transition-delay:.32s}
+.motion li:not(.on)>.say>*{transform:translateY(34px);transition:transform 0s .24s}
+.motion li.past>.say>*{transform:translateY(-34px)}
+.motion .steps img{grid-area:1/2;width:auto;height:min(78svh,760px);outline:0;clip-path:inset(0 round 36px);transition:clip-path var(--t) var(--ease)}
+.motion .steps li.next img{clip-path:inset(100% 0 0 0 round 36px)}
+.motion .steps::before{content:"";grid-area:1/2;justify-self:center;height:calc(min(78svh,760px) + 20px);aspect-ratio:640/1386;border:1px solid var(--fg);border-radius:46px}
+.motion .bar{display:block}
+.bar{position:absolute;left:var(--side);right:var(--side);bottom:clamp(28px,5svh,48px);height:1px;background:color-mix(in srgb,currentColor 28%,transparent)}
+.bar::after{content:"";position:absolute;inset:0;background:currentColor;transform:scaleX(var(--q,0));transform-origin:0 0}
+.motion .wide .steps{grid-template:auto auto/1fr;align-content:center;row-gap:26px;padding-bottom:clamp(28px,5svh,48px)}
+.motion .wide .steps::before{display:none}
+.motion .wide .say{grid-area:2/1;justify-self:center;width:min(100%,calc((100svh - 270px)*1.778))}
+.motion .wide .steps img{grid-area:1/1;height:auto;max-width:none;width:min(100%,calc((100svh - 270px)*1.778));clip-path:inset(0 round 8px)}
+.motion .wide .steps li.next img{clip-path:inset(0 100% 0 0 round 8px)}
+.motion .stage:not(.seen) .steps li:first-child img{clip-path:inset(100% 0 0 0 round 36px)}
+.motion .wide.stage:not(.seen) .steps li:first-child img{clip-path:inset(0 50% round 8px)}
+.motion .span .axis{stroke-dasharray:1;transition:stroke-dashoffset 1.6s .3s var(--ease)}
+.motion li:not(.on) .axis{stroke-dashoffset:1}
+.motion .span g{transition:opacity .5s;transition-delay:calc(.45s + var(--i,0)*.13s)}
+.motion li:not(.on) .span g{opacity:0;transition-delay:0s}
+
+/* 結びは、本文の下から現れる */
+.motion main{position:relative;z-index:1}
+.motion footer{position:sticky;bottom:0;min-height:100svh}
+.motion .sign path{transition:transform 1.4s var(--ease);transition-delay:calc(var(--i)*55ms)}
+.motion footer:not(.in) .sign path{transform:translateY(22px)}
+.motion .sign{overflow:hidden}
+
+@media(max-width:1100px){
+  .intro{width:min(100%,340px)}
+  .mark{left:58.5%;height:min(62svh,37vw)}
+}
+@media(max-width:800px){
+  body{line-height:1.9}
+  .top{padding:12px var(--side)}
+  .home svg{width:160px}
+  .top nav{gap:20px}
+  .hero{padding:80px var(--side) 24px}
+  .sp{display:inline}
+  .mark{left:calc(var(--side) - 2px);top:calc(27svh + 28px);translate:0 -50%;height:min(38svh,61vw)}
+  h1{font-size:min(6svh,10.6vw);line-height:1.36;align-self:center;margin-bottom:20px}
+  .intro{grid-area:2/1/3/3;width:100%}
+  .intro p{margin-bottom:18px;line-height:1.8}
+  .to{padding:10px 0 11px}
+  .cover{padding:80px var(--side) 28px}
+  .facts{grid-template-columns:48px 1fr;gap:16px;padding-top:22px}
+  .icon{width:48px;height:48px;border-radius:11px}
+  .facts h3{font-size:23px;line-height:1.45}
+  .about{grid-column:1/3}
+  .about p{font-size:15px;line-height:1.85}
+  .go{margin-top:18px;gap:10px}
+  .go a{padding:12px 18px;font-size:15px}
+  .steps li{grid-template-columns:1fr}
+  .steps img{order:-1;width:min(76%,300px)}
+  .wide img{width:100%}
+  .say h3{font-size:27px;line-height:1.45}
+  .say p{margin-top:10px;font-size:15px;line-height:1.8}
+  .motion .steps{grid-template:auto 210px/1fr;align-content:center;row-gap:34px;padding-bottom:20px}
+  .motion .say{grid-area:2/1;align-self:start}
+  .motion .steps img{grid-area:1/1;height:min(100svh - 350px,560px);clip-path:inset(0 round 24px)}
+  .motion .steps li.next img,.motion .stage:not(.seen) .steps li:first-child img{clip-path:inset(100% 0 0 0 round 24px)}
+  .motion .steps::before{grid-area:1/1;height:calc(min(100svh - 350px,560px) + 14px);border-radius:31px}
+  .span{margin-top:16px;width:min(100%,320px)}
+  .span text{font-size:24px}
+  .motion .wide .steps{grid-template:auto auto/1fr}
+  /* 横長の画面は、縦いっぱいに拡大し、左（コード）から右（表示）へ動かして見せる */
+  .motion .wide .steps{grid-template:auto 150px/1fr;row-gap:28px}
+  .motion .wide .steps img{width:calc(100% + 2*var(--side));margin-inline:calc(-1*var(--side));height:min(56svh,118vw);object-fit:cover;object-position:calc(var(--pan,0)*100%) 50%;clip-path:none}
+  .motion .wide .steps li.next img{clip-path:inset(0 100% 0 0)}
+  .motion .wide.stage:not(.seen) .steps li:first-child img{clip-path:inset(0 50%)}
+  .origin{grid-template-columns:1fr;gap:20px;padding-block:88px 104px}
+  footer{padding-top:88px;gap:72px}
+}
+@media(max-width:340px){
+  .home svg{width:132px}
+  .top nav{gap:14px;font-size:14px}
+  .mark{height:52vw}
+  .intro p{font-size:13.5px}
+}
