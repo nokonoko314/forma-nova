@@ -49,25 +49,37 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js',
     <!--
       アプリの一覧。足すときは li を1つ複製する。
       ・.row が一覧の1行、.peek が選んだときに開くプレビュー。
-      ・.peek の色は paper（白）か silver（銀）。横長の画面なら wide を付け、画像は1枚にする。
+      ・.peek の色は paper（白）か silver（銀）。中身は、一言（.tag）、見本（.demo）、使える環境（.note）、ボタン（.btn）。
+        .demo はアプリごとに、何が起きるアプリかがひと目でわかる図を作る。画面の画像1枚（img）でもよい。
       ・アプリのページは studysync.html を複製して作る（書き方はその中のコメント）。
     -->
     <ul class="index">
       <li>
         <div class="row"><a class="to" href="studysync.html"><b translate="no">StudySync</b><span>学習スケジュールのアプリ</span></a><a class="act" href="https://nokonoko314.github.io/StudySync-app/app/">ブラウザで試す</a></div>
-        <div class="peek paper"><a href="studysync.html">
-          <span class="shots"><img src="img/studysync.webp" alt="StudySync のホーム画面" width="640" height="1386"><img src="img/studysync-month.webp" alt="StudySync のカレンダー画面" width="750" height="1624"></span>
-          <span class="tag">忘れる前に、復習が予定に入る。</span>
+        <div class="peek paper"><a href="studysync.html"><span class="fit">
+          <span class="tag"><span>勉強を終えると、</span><span>復習の予定が自動で入る。</span></span>
+          <span class="demo plan" role="img" aria-label="今日、英単語を終えると、1日後、3日後、1週間後に復習が入る">
+              <span class="line"></span>
+              <span><span class="day">今日</span><span class="dot"></span><span class="task"><b>英単語 Unit 1</b><em>終えた</em><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+              <span style="--k:1"><span class="day">1日後</span><span class="dot"></span><span class="task"><b>英単語 Unit 1</b><em class="new">復習</em></span></span>
+              <span style="--k:2"><span class="day">3日後</span><span class="dot"></span><span class="task"><b>英単語 Unit 1</b><em class="new">復習</em></span></span>
+              <span style="--k:3"><span class="day">1週間後</span><span class="dot"></span><span class="task"><b>英単語 Unit 1</b><em class="new">復習</em></span></span>
+          </span>
+          <span class="note">学習スケジュールのアプリ。無料。<br>Android 7.0 以上と、ブラウザで使えます。</span>
           <span class="btn">StudySync のページを見る</span>
-        </a></div>
+        </span></a></div>
       </li>
       <li>
         <div class="row"><a class="to" href="ori.html"><b translate="no">Ori</b><span>Winc（DEEIX AI）の改造版エディター</span></a><a class="act" href="https://github.com/nokonoko314/Ori">GitHub で見る</a></div>
-        <div class="peek silver wide"><a href="ori.html">
-          <span class="shots"><img src="img/ori-editor.webp" alt="Ori の画面。左に HTML、右にその表示が並んでいる" width="1800" height="1012"></span>
-          <span class="tag">Winc を改造した、Windows 用のエディター</span>
+        <div class="peek silver"><a href="ori.html"><span class="fit">
+          <span class="tag"><span>HTML を直すと、</span><span>ページの見た目がすぐ変わる。</span></span>
+          <span class="demo edit" role="img" aria-label="左のコードで色と角の丸みの数値を直すと、右のページの色と形が変わる">
+            <span class="code"><span>:root {</span><span class="hit" style="--d:1.5s">  --hue: <u><span class="was" style="--d:1.5s">2<i>;</i></span><span class="now" style="--d:1.5s">220<i>;</i></span></u></span><span class="hit" style="--d:3.2s">  --round: <u><span class="was" style="--d:3.2s">4px<i>;</i></span><span class="now" style="--d:3.2s">40px<i>;</i></span></u></span><span>}</span></span>
+            <span class="view"><img src="img/ori-1.webp" alt="" width="1800" height="1012"><img style="--d:1.5s" src="img/ori-2.webp" alt="" width="1800" height="1012"><img style="--d:3.2s" src="img/ori-editor.webp" alt="" width="1800" height="1012"></span>
+          </span>
+          <span class="note">Winc（DEEIX AI）を改造した、Windows 用のエディター。無料。<br>動作を確認したのは Windows 11 だけです。</span>
           <span class="btn">Ori のページを見る</span>
-        </a></div>
+        </span></a></div>
       </li>
     </ul>
   </div>
